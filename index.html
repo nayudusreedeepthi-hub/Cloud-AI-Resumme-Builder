@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Cloud AI Resume Builder</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(
+                135deg,
+                #eef2ff,
+                #f8fafc
+            );
+            color: #1f2937;
+        }
+
+        .header {
+            background: linear-gradient(
+                135deg,
+                #4f46e5,
+                #7c3aed
+            );
+
+            color: white;
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 38px;
+        }
+
+        .header p {
+            margin-top: 10px;
+            font-size: 17px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1000px;
+            margin: 35px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+
+            box-shadow:
+                0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px dashed #c7d2fe;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            background: #f8fafc;
+        }
+
+        textarea {
+            width: 100%;
+            height: 220px;
+            padding: 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            resize: vertical;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        textarea:focus,
+        input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(
+                135deg,
+                #4f46e5,
+                #7c3aed
+            );
+
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #dc2626;
+        }
+
+        .score-box {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .score {
+            font-size: 65px;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .score-label {
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        .section {
+            margin-top: 30px;
+        }
+
+        .section h3 {
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .skill {
+            display: inline-block;
+            padding: 8px 13px;
+            margin: 5px;
+            border-radius: 20px;
+            background: #e0e7ff;
+            color: #3730a3;
+            font-size: 14px;
+        }
+
+        .matched {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .missing {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .suggestion {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #6b7280;
+        }
+
+        @media (max-width: 700px) {
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="header">
+
+        <h1>☁️ Cloud AI Resume Builder</h1>
+
+        <p>
+            Upload your resume and analyze it against a job description
+        </p>
+
+    </div>
+
+
+    <div class="container">
+
+
+        {% if error %}
+
+        <div class="error">
+
+            ❌ {{ error }}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- Upload Section -->
+
+        <div class="card">
+
+            <h2>📄 Resume Analyzer</h2>
+
+            <p>
+                Upload your PDF resume and enter the job description
+                to check how well your resume matches the job.
+            </p>
+
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                <label for="resume">
+                    Upload Resume (PDF)
+                </label>
+
+                <input
+                    type="file"
+                    id="resume"
+                    name="resume"
+                    accept=".pdf"
+                    required
+                >
+
+
+                <label for="job_description">
+                    Job Description
+                </label>
+
+                <textarea
+                    id="job_description"
+                    name="job_description"
+                    placeholder="Paste the job description here..."
+                    required
+                ></textarea>
+
+
+                <button type="submit">
+                    🤖 Analyze Resume
+                </button>
+
+            </form>
+
+        </div>
+
+
+        {% if result %}
+
+
+        <!-- Results -->
+
+        <div class="card">
+
+            <h2>📊 Resume Analysis Result</h2>
+
+
+            <div class="score-box">
+
+                <div class="score">
+                    {{ result.score }}%
+                </div>
+
+                <div class="score-label">
+                    Resume & Job Description Match
+                </div>
+
+            </div>
+
+
+            <!-- Statistics -->
+
+            <div class="stats">
+
+                <div class="stat">
+
+                    <div class="stat-number">
+                        {{ result.word_count }}
+                    </div>
+
+                    <div>
+                        Resume Words
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-number">
+                        {{ result.matched_skills|length }}
+                    </div>
+
+                    <div>
+                        Matched Skills
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-number">
+                        {{ result.missing_skills|length }}
+                    </div>
+
+                    <div>
+                        Missing Skills
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Matched Skills -->
+
+            <div class="section">
+
+                <h3>
+                    ✅ Matched Skills
+                </h3>
+
+
+                {% if result.matched_skills %}
+
+                    {% for skill in result.matched_skills %}
+
+                        <span class="skill matched">
+                            {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>
+                        No matching technical skills were detected.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Missing Skills -->
+
+            <div class="section">
+
+                <h3>
+                    ❌ Missing Skills
+                </h3>
+
+
+                {% if result.missing_skills %}
+
+                    {% for skill in result.missing_skills %}
+
+                        <span class="skill missing">
+                            {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>
+                        Great! No major missing skills detected.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Resume Skills -->
+
+            <div class="section">
+
+                <h3>
+                    🛠 Skills Found in Resume
+                </h3>
+
+
+                {% if result.resume_skills %}
+
+                    {% for skill in result.resume_skills %}
+
+                        <span class="skill">
+                            {{ skill }}
+                        </span>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p>
+                        No predefined skills were detected.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Suggestions -->
+
+            <div class="section">
+
+                <h3>
+                    💡 Resume Improvement Suggestions
+                </h3>
+
+
+                {% for suggestion in result.suggestions %}
+
+                    <div class="suggestion">
+                        💡 {{ suggestion }}
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+    <div class="footer">
+
+        Cloud AI Resume Builder |
+        AI-Powered Resume Analysis
+
+    </div>
+
+
+</body>
+
+</html>
+
